@@ -1,0 +1,134 @@
+ #include <stdio.h> 
+#include <stdlib.h> 
+ 
+#define MAX_SIZE 128 
+ 
+void printMatrix(int matrix[MAX_SIZE][MAX_SIZE], int size) { 
+    for (int i = 0; i < size; i++) { 
+        for (int j = 0; j < size; j++) { 
+            printf("%d\t", matrix[i][j]); 
+        } 
+        printf("\n"); 
+    } 
+} 
+ 
+void add(int A[MAX_SIZE][MAX_SIZE], int B[MAX_SIZE][MAX_SIZE], int C[MAX_SIZE][MAX_SIZE], int 
+size) { 
+    for (int i = 0; i < size; i++) { 
+        for (int j = 0; j < size; j++) { 
+            C[i][j] = A[i][j] + B[i][j]; 
+        } 
+    } 
+} 
+ 
+void subtract(int A[MAX_SIZE][MAX_SIZE], int B[MAX_SIZE][MAX_SIZE], int C[MAX_SIZE][MAX_SIZE], 
+int size) { 
+    for (int i = 0; i < size; i++) { 
+        for (int j = 0; j < size; j++) { 
+            C[i][j] = A[i][j] - B[i][j]; 
+        } 
+    } 
+} 
+ 
+void strassen(int A[MAX_SIZE][MAX_SIZE], int B[MAX_SIZE][MAX_SIZE], int C[MAX_SIZE][MAX_SIZE], 
+int size) { 
+    if (size == 1) { 
+        C[0][0] = A[0][0] * B[0][0]; 
+        return; 
+    } 
+ 
+    int newSize = size / 2; 
+    int A11[MAX_SIZE][MAX_SIZE], A12[MAX_SIZE][MAX_SIZE], A21[MAX_SIZE][MAX_SIZE], 
+A22[MAX_SIZE][MAX_SIZE]; 
+    int B11[MAX_SIZE][MAX_SIZE], B12[MAX_SIZE][MAX_SIZE], B21[MAX_SIZE][MAX_SIZE], 
+B22[MAX_SIZE][MAX_SIZE]; 
+    int C11[MAX_SIZE][MAX_SIZE], C12[MAX_SIZE][MAX_SIZE], C21[MAX_SIZE][MAX_SIZE], 
+C22[MAX_SIZE][MAX_SIZE]; 
+    int M1[MAX_SIZE][MAX_SIZE], M2[MAX_SIZE][MAX_SIZE], M3[MAX_SIZE][MAX_SIZE], 
+M4[MAX_SIZE][MAX_SIZE], M5[MAX_SIZE][MAX_SIZE], M6[MAX_SIZE][MAX_SIZE], 
+M7[MAX_SIZE][MAX_SIZE]; 
+    int tempA[MAX_SIZE][MAX_SIZE], tempB[MAX_SIZE][MAX_SIZE]; 
+ 
+    for (int i = 0; i < newSize; i++) { 
+        for (int j = 0; j < newSize; j++) { 
+            A11[i][j] = A[i][j]; 
+            A12[i][j] = A[i][j + newSize]; 
+            A21[i][j] = A[i + newSize][j]; 
+            A22[i][j] = A[i + newSize][j + newSize]; 
+ 
+            B11[i][j] = B[i][j]; 
+            B12[i][j] = B[i][j + newSize]; 
+            B21[i][j] = B[i + newSize][j]; 
+            B22[i][j] = B[i + newSize][j + newSize]; 
+        } 
+    } 
+    subtract(B12, B22, tempB, newSize); 
+    strassen(A11, tempB, M1, newSize); 
+ 
+    add(A11, A12, tempA, newSize); 
+    strassen(tempA, B22, M2, newSize); 
+ 
+    add(A21, A22, tempA, newSize); 
+    strassen(tempA, B11, M3, newSize); 
+ 
+    subtract(B21, B11, tempB, newSize); 
+    strassen(A22, tempB, M4, newSize); 
+ 
+    add(A11, A22, tempA, newSize); 
+    add(B11, B22, tempB, newSize); 
+    strassen(tempA, tempB, M5, newSize); 
+ 
+    subtract(A12, A22, tempA, newSize); 
+    add(B21, B22, tempB, newSize); 
+    strassen(tempA, tempB, M6, newSize); 
+ 
+    subtract(A11, A21, tempA, newSize); 
+    add(B11, B12, tempB, newSize); 
+    strassen(tempA, tempB, M7, newSize); 
+ 
+    add(M5, M4, tempA, newSize); 
+    subtract(tempA, M2, tempB, newSize); 
+    add(tempB, M6, C11, newSize); 
+ 
+    add(M1, M2, C12, newSize); 
+ 
+    add(M3, M4, C21, newSize); 
+ 
+    subtract(M5, M3, tempA, newSize); 
+    subtract(tempA, M7, tempB, newSize); 
+    add(tempB, M1, C22, newSize); 
+ 
+    for (int i = 0; i < newSize; i++) { 
+        for (int j = 0; j < newSize; j++) { 
+            C[i][j] = C11[i][j]; 
+            C[i][j + newSize] = C12[i][j]; 
+            C[i + newSize][j] = C21[i][j]; 
+            C[i + newSize][j + newSize] = C22[i][j]; 
+        } 
+    } 
+} 
+ 
+int main() { 
+    int A[MAX_SIZE][MAX_SIZE] = { 
+        {1, 3, 5, 7}, 
+        {2, 4, 6, 8}, 
+        {9, 1, 3, 5}, 
+        {10, 2, 4, 6} 
+    }; 
+    int B[MAX_SIZE][MAX_SIZE] = { 
+        {11, 12, 13, 14}, 
+        {15, 16, 17, 18}, 
+        {19, 20, 21, 22}, 
+        {23, 24, 25, 26} 
+    }; 
+    int C[MAX_SIZE][MAX_SIZE]; 
+    int size = 4; 
+printf("Matrix A:\n"); 
+printMatrix(A, size); 
+printf("\nMatrix B:\n"); 
+printMatrix(B, size); 
+strassen(A, B, C, size); 
+printf("\nResultant Matrix C (using Strassen's):\n"); 
+printMatrix(C, size); 
+return 0; 
+}
